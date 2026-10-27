@@ -6,27 +6,34 @@ test.describe('Login', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
     test.beforeEach(async ({ loginPage }) => {
         await loginPage.open();
-    })
-
-    test('login cu user valid', { tag:'@smoke' },  async ({ loginPage, page }) => {
-
-        await loginPage.login(users.standard.username, users.standard.password);
-
-        await expect(page).toHaveURL(/inventory\.html/);
     });
 
-    test('login cu user blocat', async ({ loginPage }) => {
+    test.describe('Positive scenarios', () => {
+        const validUsers = Object.values(users).filter(u => u.canLogin);
 
-        await loginPage.login(users.lockedOut.username, users.lockedOut.password);
+        for (const user of validUsers) {
+            test('login with valid user - ' + user.username, { tag: user.username === 'standard_user' ? '@smoke' : [] }, async ({ loginPage, page }) => {
 
-        await expect(loginPage.errorMessage).toHaveText(errorMessages.lockedOutUser);
+                await loginPage.login(user.username, user.password);
+                await expect(page).toHaveURL(/inventory\.html/);
+            });
+        }
     });
 
-    test('login cu parola gresita', async ({ loginPage }) => {
+    test.describe('Negative scenarios', () => {
 
-        await loginPage.login(users.standard.username, users.wrongPassword.password);
+        test('login with blocked user', async ({ loginPage }) => {
 
-        await expect(loginPage.errorMessage).toHaveText(errorMessages.userOrPasswordDoesnotMatch);
+            await loginPage.login(users.lockedOut.username, users.lockedOut.password);
+
+            await expect(loginPage.errorMessage).toHaveText(errorMessages.lockedOutUser);
+        });
+
+        test('login using wrong password', async ({ loginPage }) => {
+
+            await loginPage.login(users.wrongPassword.username, users.wrongPassword.password);
+
+            await expect(loginPage.errorMessage).toHaveText(errorMessages.userOrPasswordDoesnotMatch);
+        });
     });
-
 });
