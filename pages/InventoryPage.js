@@ -7,6 +7,7 @@ class InventoryPage {
         this.productPrice = page.locator('[data-test="inventory-item-price"]');
         this.cartBadge = page.locator('[data-test=shopping-cart-badge]');
         this.cartLink = page.locator('[data-test="shopping-cart-link"]');
+        this.sortDropdown = page.locator('[data-test="product-sort-container"]');
     }
 
     async goToProductList() {
@@ -21,6 +22,21 @@ class InventoryPage {
     async goToCart() {
         await this.cartLink.click();
 
+    }
+
+    async sortBy(value) {
+        await this.sortDropdown.selectOption(value);
+    }
+
+    async getProductNames() {
+        return await this.productName.allTextContents();
+    }
+
+    async getProductPrices() {
+
+        const priceList = await this.productPrice.allTextContents();
+
+        return priceList.map(p => parseFloat(p.replace('$', '')));
     }
 }
 
