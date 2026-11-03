@@ -15,23 +15,42 @@ function getExpectedOrder(list, option) {
     return [...list].sort((a, b) => b - a);
 }
 
+// Sortează după opțiunea dată și verifică ordinea afișată
+async function sortAndCheck(inventoryPage, option) {
+    await inventoryPage.sortBy(option.value);
+
+    const actual = option.field === 'name'
+        ? await inventoryPage.getProductNames()
+        : await inventoryPage.getProductPrices();
+
+    expect(actual).toEqual(getExpectedOrder(actual, option));
+}
+
 test.describe('Sorting', () => {
     test.use({ storageState: { cookies: [], origins: [] } });
-    test.beforeEach(async ({ loginPage, page }) => {
-        await loginPage.open();
-        await loginPage.login(users.standard.username, users.standard.password);
-        await expect(page).toHaveURL(/inventory\.html/);
-    });
 
-    for (const option of sortOptions) {
-        test(option.name, async ({ inventoryPage }) => {
-            await inventoryPage.sortBy(option.value);
+    const validUsers = Object.values(users).filter(u => u.canLogin);
 
-            const actual = option.field === 'name'
-                ? await inventoryPage.getProductNames()
-                : await inventoryPage.getProductPrices();
+    for (const user of validUsers) {
+        test.describe(user.username, () => {
+            test.beforeEach(async ({ loginPage, page }) => {
+                test.slow(user.isSlow);
+                await loginPage.open();
+                await loginPage.login(user.username, user.password);
+                await expect(page).toHaveURL(/inventory\.html/);
+            });
 
-            expect(actual).toEqual(getExpectedOrder(actual, option));
+            for (const option of sortOptions) {
+                test(option.name, async ({ inventoryPage }) => {
+                    const sortWorks = option.field === 'name' ? user.nameSortWorks : user.priceSortWorks;
+                    test.fail(!sortWorks, 'sortarea nu functioneaza pentru acest user');
+
+                    const opposite = sortOptions.find(o => o.field === option.field && o.order !== option.order);
+                    await sortAndCheck(inventoryPage, opposite);
+
+                    await sortAndCheck(inventoryPage, option);
+                });
+            }
         });
     }
 });
