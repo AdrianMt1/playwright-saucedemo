@@ -19,6 +19,11 @@ class InventoryPage {
         await product.locator('button').click();
     }
 
+    async removeFromCart(productName) {
+        const product = this.inventoryItems.filter({ hasText: productName });
+        await product.getByRole('button', { name: 'Remove' }).click();
+    }
+
     async goToCart() {
         await this.cartLink.click();
 

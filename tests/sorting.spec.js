@@ -1,6 +1,7 @@
 const { test, expect } = require('../fixtures/pageFixtures');
 const { sortOptions } = require('../test-data/sortOptions');
 const { users } = require('../test-data/users');
+const {products} = require('../test-data/products');
 
 function getExpectedOrder(list, option) {
     if (option.field === 'name' && option.order === 'asc') {
@@ -15,7 +16,6 @@ function getExpectedOrder(list, option) {
     return [...list].sort((a, b) => b - a);
 }
 
-// Sortează după opțiunea dată și verifică ordinea afișată
 async function sortAndCheck(inventoryPage, option) {
     await inventoryPage.sortBy(option.value);
 
